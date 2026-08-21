@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}OmniBrain — Chat{% endblock %}
+{% block content %}
+<div class="layout">
+  <aside class="sidebar">
+    <section class="panel">
+      <h2>Knowledge Base</h2>
+      <p class="stat"><span id="stat-chunks">{{ doc_count }}</span> text chunks indexed</p>
+      <p class="stat"><span id="stat-images">{{ image_count }}</span> images indexed</p>
+      <p class="stat">LLM provider: <code>{{ llm_provider }}</code></p>
+      {% if is_empty %}
+      <p class="warn">No documents ingested yet — upload one below, or use the sample
+      financial memo bundled with this project.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Upload a document</h2>
+      <form id="upload-form">
+        <input type="file" id="pdf-file" accept="application/pdf" required />
+        <button type="submit">Ingest PDF</button>
+      </form>
+      <div id="upload-status" class="status"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Try asking</h2>
+      <ul class="examples">
+        <li data-q="What was the average closing price of OMNI in Q2 2025?">Average OMNI price in Q2 2025</li>
+        <li data-q="What drove the Q4 2025 revenue acceleration?">What drove Q4 revenue growth?</li>
+        <li data-q="Show me the chart of quarterly revenue and its values">Chart of quarterly revenue</li>
+        <li data-q="What are the main risk factors mentioned in the report?">Main risk factors</li>
+        <li data-q="How did the stock price perform in FY2025?">FY2025 stock performance</li>
+      </ul>
+    </section>
+  </aside>
+
+  <section class="chat-panel">
+    <div id="chat-log" class="chat-log">
+      <div class="msg assistant">
+        <div class="bubble">
+          Hi — I'm OmniBrain. Ask me about the ingested financial report (try one of the
+          example questions on the left), or upload your own PDF first.
+        </div>
+      </div>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="chat-input" placeholder="Ask OmniBrain a question…" autocomplete="off" required />
+      <button type="submit">Send</button>
+    </form>
+  </section>
+</div>
+
+<template id="tpl-thought">
+  <details class="thought">
+    <summary>Agent thought process</summary>
+    <ol class="thought-list"></ol>
+  </details>
+</template>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}OmniBrain — Observability{% endblock %}
+{% block content %}
+<div class="traces-page">
+  <h1>Observability</h1>
+  <p class="muted">Local Langfuse-equivalent trace log — one span per agent-graph node execution.
+  See <code>app/observability/tracer.py</code>. Set <code>LANGFUSE_PUBLIC_KEY</code> /
+  <code>LANGFUSE_SECRET_KEY</code> in <code>.env</code> to additionally forward these to real Langfuse.</p>
+
+  <div class="stat-row">
+    <div class="stat-tile"><span class="stat-value">{{ summary.total_traces }}</span><span class="stat-label">Traces</span></div>
+    <div class="stat-tile"><span class="stat-value">{{ summary.total_spans }}</span><span class="stat-label">Spans</span></div>
+    <div class="stat-tile"><span class="stat-value">{{ summary.avg_latency_ms }} ms</span><span class="stat-label">Avg latency</span></div>
+    <div class="stat-tile"><span class="stat-value">{{ summary.total_tokens }}</span><span class="stat-label">Approx. tokens</span></div>
+    <div class="stat-tile"><span class="stat-value">{{ summary.error_count }}</span><span class="stat-label">Errors</span></div>
+  </div>
+
+  <table class="trace-table">
+    <thead>
+      <tr><th>Trace ID</th><th>Node</th><th>Latency (ms)</th><th>Tokens in/out</th><th>Route</th><th>Error</th></tr>
+    </thead>
+    <tbody>
+      {% for span in spans %}
+      <tr class="{{ 'row-error' if span.error else '' }}">
+        <td><code>{{ span.trace_id }}</code></td>
+        <td>{{ span.node }}</td>
+        <td>{{ span.latency_ms }}</td>
+        <td>{{ span.tokens_in }} / {{ span.tokens_out }}</td>
+        <td>{{ span.metadata.route or '' }}</td>
+        <td>{{ span.error or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">No traces yet — ask OmniBrain a question first.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
