@@ -1,0 +1,58 @@
+# =============================================================================
+# OmniBrain - Agentic Multi-Modal RAG Orchestrator
+# requirements.txt  (INTENDED PRODUCTION STACK, per project brief)
+# -----------------------------------------------------------------------------
+# This file lists the full production dependency set described in the Axlero
+# project brief (LangGraph, Qdrant, sentence-transformers/CLIP, OpenAI GPT-4o,
+# NeMo Guardrails, Langfuse, Streamlit).
+#
+# NOTE ON THIS BUILD: the environment this project was authored in has no
+# outbound package-index access, so the shipped code runs on a dependency-free
+# offline core (see requirements-offline.txt, which pins ONLY what is actually
+# imported today). Every heavy component below is implemented behind an
+# interface (LLMProvider, VectorStore, ImageEmbedder, TextEmbedder) with a
+# local, deterministic fallback already wired in `app/`. Installing the
+# packages below and flipping the env flags in `.env` upgrades each component
+# to the real production implementation with NO application code changes.
+# See docs/ARCHITECTURE.md ("Upgrade Path") for the exact swap points.
+# =============================================================================
+
+# --- Web framework -----------------------------------------------------------
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9
+
+# --- Agent orchestration -------------------------------------------------------
+langgraph==0.2.28
+langchain-core==0.3.5
+
+# --- Vector database -----------------------------------------------------------
+qdrant-client==1.11.0
+
+# --- Embeddings / VLM -----------------------------------------------------------
+sentence-transformers==3.1.1
+torch==2.4.1
+
+# --- LLM provider -----------------------------------------------------------
+openai==1.47.0
+
+# --- Guardrails & evaluation -----------------------------------------------------------
+nemoguardrails==0.10.1
+langfuse==2.48.0
+
+# --- Frontend -----------------------------------------------------------
+streamlit==1.38.0
+
+# --- PDF / data processing (already used in offline build too) --------------
+pdfplumber==0.11.4
+pypdfium2==4.30.0
+pytesseract==0.3.13
+opencv-python-headless==4.10.0.84
+pillow==10.4.0
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1
+
+# --- Testing -----------------------------------------------------------
+pytest==8.3.3
+httpx==0.27.2

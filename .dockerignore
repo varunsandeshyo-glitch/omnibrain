@@ -1,0 +1,15 @@
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+data/db/*.sqlite3
+data/vector_store/*.npy
+data/vector_store/*.json
+data/vector_store/*.pkl
+data/traces/*.jsonl
+data/uploads
+docs
+docker
+*.md
+.env

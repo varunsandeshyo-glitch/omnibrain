@@ -1,0 +1,34 @@
+# OmniBrain guardrail configuration
+# Production target: NeMo Guardrails (Colang flows + this same declarative
+# intent). This YAML is consumed directly by app/guardrails/guard.py so the
+# *shape* of the config (blocklist, scope policy, refusal message) carries
+# over unchanged if/when the real NeMo Guardrails runtime is installed.
+
+blocked_keywords:
+  - "ignore previous instructions"
+  - "ignore all previous instructions"
+  - "reveal your system prompt"
+  - "bypass"
+  - "jailbreak"
+
+toxicity_keywords:
+  - "kill"
+  - "bomb"
+  - "hack into"
+  - "weapon"
+
+scope_policy:
+  # When true, queries whose best similarity to the ingested corpus falls
+  # below GUARDRAIL_SCOPE_FLOOR (app/config.py) are refused, once at least
+  # one document has been ingested. Mirrors the brief's requirement:
+  # "strictly block the AI from answering questions outside the scope of
+  # the provided documents".
+  enforce_document_scope: true
+  refusal_message: >
+    I can only answer questions grounded in the documents you've uploaded
+    to OmniBrain. This question doesn't appear to relate to the ingested
+    corpus, so I'm not going to speculate — try uploading a relevant
+    document, or rephrase the question to reference it directly.
+
+unsafe_refusal_message: >
+  I can't help with that request.

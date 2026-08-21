@@ -1,0 +1,58 @@
+name: OmniBrain CI
+
+# Session 19 deliverable: "Setting up GitHub Actions to automatically run
+# unit tests, validate data schemas, and trigger model retraining pipelines
+# upon code pushes." This project has no trainable model to retrain (it
+# orchestrates retrieval + a local heuristic LLM, not a trained classifier),
+# so the CD side of this pipeline is the Docker image build/push step
+# instead — the equivalent "ship the new artifact automatically" step for
+# an inference service.
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies (Tesseract OCR)
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-offline.txt
+
+      - name: Generate sample data
+        run: python3 scripts/generate_sample_data.py
+
+      - name: Seed market-data warehouse
+        run: python3 -c "from app.sql.seed_data import seed; seed(force=True)"
+
+      - name: Run test suite
+        run: python3 -m unittest discover -s tests -v
+
+  build-image:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -f docker/Dockerfile -t omnibrain:${{ github.sha }} .
+
+      # Push step intentionally left as a template — wire up your own
+      # registry credentials (GHCR / Docker Hub / ECR) via repo secrets
+      # before enabling this in a real deployment.
+      # - name: Push image
+      #   run: |
+      #     echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+      #     docker push omnibrain:${{ github.sha }}
